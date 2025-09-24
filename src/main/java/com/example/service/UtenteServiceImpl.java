@@ -4,6 +4,7 @@ import com.example.model.Ruolo;
 import com.example.model.UserRole;
 import com.example.model.Utente;
 import com.example.model.UtenteDTO;
+import com.example.repository.PostRepository;
 import com.example.repository.UtenteRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -28,6 +29,13 @@ public class  UtenteServiceImpl implements UtenteService {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+
+
+
+    @Autowired
+    private PostRepository postRepository;
+
 
     @Autowired
     private UserRoleService userRoleService;
@@ -250,6 +258,12 @@ public class  UtenteServiceImpl implements UtenteService {
     }
 
 
+    @Transactional
+    public void eliminaUtenteCompleto(Long utenteId) {
+        postRepository.deletePostRuoloByUtenteId(utenteId);
+        postRepository.deleteByUtenteId(utenteId);
+        utenteRepository.deleteById(utenteId);
+    }
 
 
 }

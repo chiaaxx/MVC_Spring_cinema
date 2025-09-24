@@ -16,142 +16,129 @@
     <meta name="_csrf" content="${_csrf.token}"/>
     <meta name="_csrf_header" content="${_csrf.headerName}"/>
 
+    <style>
+        .btn-check:checked + .btn-outline-secondary {
+            background-color: #4CAF50 !important; /* verde */
+            color: white !important;
+            border-color: #4CAF50 !important;
+        }
+    </style>
 
-    <a class="logo" href="/login.jsp">Carrers</a>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
 </head>
 <body>
+<div class="container my-3">
+    <a href="${pageContext.request.contextPath}/login" class="btn btn-outline-primary">
+        ← Torna indietro
+    </a>
+</div>
+
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #eee; min-height: 100vh; padding-top: 80px;">
 
 
-<h1>
-    Registrazione
-</h1>
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
 
 
-<c:if test="${not empty validationErrors}">
-    <ul style="color:red;">
-        <c:forEach var="err" items="${validationErrors}">
-            <li>${err}</li>
-        </c:forEach>
-    </ul>
-</c:if>
-
-
-<form:form id="formRegistrazione" modelAttribute="nuovoUtente" method="post" action="${pageContext.request.contextPath}/registrazione" >
-    <table>
-        <tr>
-            <td>Nome:</td>
-            <td><form:input path="nome" id="nome"/>
-                <span class="error" id="error-nome"></span>
-            </td>
-
-        </tr>
-        <tr>
-            <td>Cognome:</td>
-            <td><form:input path="cognome" id="cognome"/>
-                <span class="error" id="error-cognome"></span>
-            </td>
-
-        </tr>
-
-        <tr>
-            <td>Password:</td>
-            <td><form:password path="password" autocomplete="new-password" id="password"/>
-                <span class="error" id="error-password"></span>
-            </td>
-        </tr>
-        <tr>
-            <td>Email:</td>
-            <td><form:input path="email" id="email" type="text"  />
-                <span class="error" id="error-email"></span>
-            </td>
-        </tr>
-        <tr>
-        <tr>
-            <td>Website (opzionale, ma consigliato poichè è un modo per vedere il tuo portfolio):</td>
-            <td><form:input path="website" id="website" />
-                <span class="error" id="error-website"></span>
-            </td>
-        </tr>
-        <tr>
-            <td>Nome Azienda in cui lavori (opzionale):</td>
-            <td><form:input path="nomeAzienda" id="nomeAzienda"/>
-                <span class="error" id="error-nomeAzienda"></span>
-            </td>
-        </tr>
-        <tr>
-            <td>Introduzione:</td>
-            <td> <form:textarea path="introduzione" id="introduzione" rows="5" cols="40"></form:textarea>
-                <span class="error" id="error-introduzione"></span>
-            </td>
-        </tr>
-
-        <tr>
-
-        <tr>
-            <td>Ruolo:</td>
-            <td>
-                <c:forEach var="ruolo" items="${listaRuoli}">
-                    <label class="role-button" onclick="selectRole(this)">
-                        <form:radiobutton path="ruolo" value="${ruolo.nome}" />
-                            ${ruolo.nome}
-                    </label>
-                </c:forEach>
-                <span class="error" id="error-ruolo"></span>
-            </td>
-        </tr>
-
-        </tr>
-
-        </td>
-        </tr>
-        <tr>
-            <td colspan="2" style="text-align: center;">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                <form:button>Salva</form:button>
-            </td>
-        </tr>
+                            <form:form class="bg-light p-4 rounded shadow" id="formRegistrazione"  modelAttribute="nuovoUtente" method="post" action="${pageContext.request.contextPath}/registrazione" >
 
 
 
-        <style>
-            .role-button {
-                display: inline-block;
-                padding: 8px 16px;
-                margin: 4px;
-                border: 1px solid #aaa;
-                border-radius: 4px;
-                background-color: #f0f0f0;
-                cursor: pointer;
-            }
+                                            <c:if test="${not empty validationErrors}">
+                                                <ul style="color:red;">
+                                                    <c:forEach var="err" items="${validationErrors}">
+                                                        <li>${err}</li>
+                                                    </c:forEach>
+                                                </ul>
+                                            </c:if>
 
-            .role-button input[type="radio"] {
-                display: none;
-            }
+                        <h2 class="mb-4 text-center">Registrazione</h2>
 
-            .role-button.selected {
-                background-color: #4CAF50;
-                color: white;
-                border-color: #4CAF50;
-            }
-        </style>
-
-        <script>
-            function selectRole(labelElement) {
-                let labels = document.querySelectorAll('.role-button');
-                labels.forEach(label => label.classList.remove('selected'));
-                labelElement.classList.add('selected');
-            }
-        </script>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
 
 
-    </table>
+                                <label for="nome" class="form-label">Nome</label>
+                                <form:input path="nome" id="nome" cssClass="form-control" placeholder="Inserisci il tuo nome"/>
+                                        <span class="error" id="error-nome" style="color: red;"></span>
+                            </div>
 
-</form:form>
-<a href="${pageContext.request.contextPath}/homepage">Annulla</a>
+
+
+                            <div class="col-md-6">
+                                <label for="cognome" class="form-label">Cognome</label>
+                                <form:input path="cognome" id="cognome" cssClass="form-control" placeholder="Inserisci il cognome"/>
+                                <span class="error" id="error-cognome" style="color: red;"></span>
+
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <form:input path="email" id="email" cssClass="form-control" placeholder="Email" type="text"/>
+                                <span class="error" id="error-email" style="color: red;"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">Password</label>
+                                <form:password path="password" id="password" cssClass="form-control" autocomplete="new-password" placeholder="Password"/>
+                                <span class="error" id="error-password" style="color: red;"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="website" class="form-label">Website/Portfolio (opzionale)</label>
+                            <form:input path="website" id="website" cssClass="form-control" placeholder="https://portfolio.it"/>
+                            <span class="error" id="error-website" style="color: red;"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nomeAzienda" class="form-label">Nome Azienda (opzionale)</label>
+                            <form:input path="nomeAzienda" id="nomeAzienda" cssClass="form-control"/>
+                            <span class="error" id="error-nomeAzienda" style="color: red;"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="introduzione" class="form-label">Introduzione</label>
+                            <form:textarea path="introduzione" id="introduzione" cssClass="form-control" rows="4"
+                                           placeholder="Presentati..."></form:textarea>
+                            <span class="error" id="error-introduzione" style="color: red;"></span>
+                        </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Ruolo</label><br/>
+                                    <c:forEach var="ruolo" items="${listaRuoli}">
+                                        <input type="radio" class="btn-check" name="ruolo" id="ruolo-${ruolo.nome}" value="${ruolo.nome}" autocomplete="off" />
+                                        <label class="btn btn-outline-secondary btn-sm me-2 mb-2" for="ruolo-${ruolo.nome}">${ruolo.nome}</label>
+                                    </c:forEach>
+                                    <span class="error" id="error-ruolo" style="color: red;"></span>
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                                    <button type="submit" class="btn btn-primary px-4">Registrati</button>
+
+                                </div>
+
+                    </form:form>
+
+                </div>
+            </div>
+        </div>
+
+</div>
+
 
 <font color="red">${message}</font>
 
 </body>
+<script>
+    var contextPath = '${pageContext.request.contextPath}';
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -159,6 +146,7 @@
 
         form.addEventListener('submit', function(event) {
             event.preventDefault();
+            console.log("Submit intercettato!");
 
             // token e header CSRF dai meta tag
             var token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
@@ -168,7 +156,7 @@
             var ruoloNomeValue = ruoloRadio ? ruoloRadio.value : null;
 
 
-           // console.log("Ruolo selezionato:", ruoloIdValue);
+            // console.log("Ruolo selezionato:", ruoloIdValue);
 
             var utenteData = {
                 nome: document.getElementById('nome').value,
@@ -184,7 +172,7 @@
             console.log('Dati preparati per la validazione:', utenteData);
 
             var xhr = new XMLHttpRequest();
-            xhr.open('POST', '/validate', true);
+            xhr.open('POST', contextPath+'/validate', true);
             xhr.setRequestHeader('Content-Type', 'application/json');
             xhr.setRequestHeader(header, token);
 
@@ -226,6 +214,6 @@
             xhr.send(JSON.stringify(utenteData));
         });
     });
-
 </script>
+
 </html>

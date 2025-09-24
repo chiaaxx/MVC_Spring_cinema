@@ -4,30 +4,7 @@
 
 <%@ include file="header.jsp" %>
 
-<style>
-    .user-list {
-        list-style-type: none;
-        padding: 0;
-    }
-    .user-item {
-        margin-bottom: 20px;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-    }
-    .actions {
-        margin-top: 10px;
-    }
-    .actions input {
-        margin-right: 5px;
-    }
-    a {
-        color: blue;
-    }
-</style>
-
 <body>
-
 
 
 
@@ -36,92 +13,111 @@
           <div class="alert alert-success">${message}</div>
         </c:if>
 </div>
-<h1>CARRERS - we're hiring!</h1>
+
+
 
 <br/><br/>
 
-<ul class="user-list">
 
-    <div class="togglecerca">
+<div class="container" style="padding-top: 50px;">
+    <h5>CARRERS - we're hiring!</h5>
+    <!-- Barra di ricerca utenti -->
+<div class="bg-light py-3">
+  <div class="container">
+    <form id="filtroUtentiForm" action="${pageContext.request.contextPath}/ricerca-utenti" class="d-flex flex-wrap align-items-center gap-2">
 
-        <form id="filtroUtentiForm" action="/ricerca-utenti">
+      <!-- Campo ricerca -->
+      <div class="input-group flex-grow-1" style="min-width: 200px;">
+        <input type="text" name="q" list="datalist-utenti" class="form-control" placeholder="Cerca utenti" onkeyup="ricerca(this.value, 'utenti')" value="${param.q}">
+        <button type="submit" class="btn btn-outline-secondary">
+          <i class="fas fa-search"></i>
+        </button>
+        <datalist id="datalist-utenti"></datalist>
+      </div>
 
-            <input type="text" name="q" list="datalist-utenti" placeholder="Cerca utenti" onkeyup="ricerca(this.value, 'utenti')" />
-            <datalist id="datalist-utenti"></datalist>
+      <select
+        name="ruolo"
+        class="form-select form-select-sm col-auto"
+        style="max-width: 200px;">
+        <option value="" ${param.ruolo == null || param.ruolo == '' ? 'selected' : ''}>Tutti i ruoli</option>
+        <c:forEach items="${listaRuoli}" var="ruolo">
+          <option value="${ruolo.nome}" ${param.ruolo == ruolo.nome ? 'selected' : ''}>${ruolo.nome}</option>
+        </c:forEach>
+      </select>
 
-            <select name="ruolo">
-                <option value="">Tutti i ruoli</option>
-                <c:forEach items="${listaRuoli}" var="ruolo">
-                    <option value="${ruolo.nome}">${ruolo.nome}</option>
-                </c:forEach>
-            </select>
 
-            <select name="azienda">
-                <option value="">Tutte le aziende</option>
-                <c:forEach items="${listaAziende}" var="azienda">
-                    <option value="${azienda}">${azienda}</option>
-                </c:forEach>
-            </select>
+      <select
+        name="azienda"
+        class="form-select form-select-sm col-auto"
+        style="max-width: 200px;">
+        <option value="" ${param.azienda == null || param.azienda == '' ? 'selected' : ''}>Tutte le aziende</option>
+        <c:forEach items="${listaAziende}" var="azienda">
+          <option value="${azienda}" ${param.azienda == azienda ? 'selected' : ''}>${azienda}</option>
+        </c:forEach>
+      </select>
 
-            <button type="submit" >Cerca</button>
-        </form>
+      <!-- Bottone Cerca -->
+      <button type="submit" class="btn btn-primary btn-sm col-auto">
+        <i class="fas fa-search me-1"></i> Cerca
+      </button>
 
-    </div>
+    </form>
+  </div>
+</div>
 
-    <div id="results">
+    <div id="results" class="d-flex flex-wrap justify-content-center gap-4 mt-4">
     <c:forEach items="${utenti}" var="utente">
 
 
             <c:if test="${utente != null}">
 
-                    <li class="user-item">
-                        <strong>First Name:</strong> ${utente.nome}<br/>
-                        <strong>Last Name:</strong> ${utente.cognome}<br/>
-                        <strong>Email:</strong>
-                        <a href="mailto:${utente.email}">
-                                ${utente.email}
-                        </a><br/>
-                        <strong>Website:</strong>
-                        <c:choose>
-                            <c:when test="${not empty utente.website}">
-                                ${utente.website}
-                            </c:when>
-                            <c:otherwise>
-                                -
-                            </c:otherwise>
-                        </c:choose><br/>
 
-                        <strong>Ruolo:${utente.ruolo.nome}</strong>
-                        <br/>
-                        <strong>Introduzione:</strong> ${utente.introduzione}<br/>
-                        <strong>Nome Azienda:</strong>
-                        <c:choose>
-                            <c:when test="${not empty utente.nomeAzienda}">
-                                ${utente.nomeAzienda}
-                            </c:when>
-                            <c:otherwise>
-                                Non disponibile
-                            </c:otherwise>
-                        </c:choose>
 
-                        <div class="actions">
-                          <sec:authorize access="hasAuthority('ROLE_ADMIN')">
-                           <form action="${pageContext.request.contextPath}/eliminautente" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Sei sicuro di voler eliminare questo utente?');">
-                                    <input type="hidden" name="id" value="${utente.id}" />
-                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                    <input type="submit" value="Elimina" />
-                           </form>
+    <div class="card" style="width: 18rem; margin-bottom: 20px;">
+                   <div class="card-body">
+                    <h5 class="card-title">${utente.nome} ${utente.cognome}</h5>
+                    <p class="card-text">
+                      <strong>Email:</strong> <a href="mailto:${utente.email}">${utente.email}</a><br/>
+                      <strong>Ruolo:</strong> ${utente.ruolo.nome}<br/>
+                      <strong>Azienda:</strong> <c:choose>
+                        <c:when test="${not empty utente.nomeAzienda}">
+                          ${utente.nomeAzienda}
+                        </c:when>
+                        <c:otherwise>
+                          Non disponibile
+                        </c:otherwise>
+                      </c:choose><br/>
+                      <strong>Sito Web:</strong> <c:choose>
+                        <c:when test="${not empty utente.website}">
+                          <a href="${utente.website}" target="_blank">${utente.website}</a>
+                        </c:when>
+                        <c:otherwise>
+                          -
+                        </c:otherwise>
+                      </c:choose><br/>
+                      <strong>Introduzione:</strong> ${utente.introduzione}
+                    </p>
 
-                            </sec:authorize>
+                    <div class="actions">
+                      <sec:authorize access="hasAuthority('ROLE_ADMIN')">
+                        <form action="${pageContext.request.contextPath}/eliminautente" method="post" onsubmit="return confirm('Sei sicuro di voler eliminare questo utente?');">
+                          <input type="hidden" name="id" value="${utente.id}" />
+                          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                          <button type="submit" class="btn btn-danger btn-sm">Elimina</button>
+                        </form>
+                      </sec:authorize>
+                    </div>
+                  </div>
+                </div>
 
-                        </div>
-                    </li>
+
             </c:if>
     </c:forEach>
-</ul>
+
 
 <br />
+    </div>
+</div>
 
 
 </body>
@@ -142,9 +138,6 @@
     window.contextPath = "${pageContext.request.contextPath}"; // Path contestuale app
     window.isAdmin = ${pageContext.request.isUserInRole('ROLE_ADMIN')};
 
-</script>
-
-<script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('filtroUtentiForm');
         const resultsDiv = document.getElementById('results');
@@ -162,7 +155,7 @@
             const params = new URLSearchParams(formData).toString();
 
             const xhr = new XMLHttpRequest();
-            xhr.open('GET', form.action + '?' + params, true);
+            xhr.open('GET', window.contextPath + '/ricerca-utenti?' + params, true);
             xhr.responseType = 'json';
 
             xhr.onreadystatechange = function () {
@@ -176,34 +169,45 @@
                         }
 
                         resultsDiv.innerHTML = '';
-
                         var html = '';
 
                         for (let u of utenti) {
+                            html += '<div class="card" style="width: 18rem; margin-bottom: 20px;">';
 
 
-                            html += '<div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">';
-                            html += '<h3>' + escapeHtml(u.nome + ' ' + u.cognome) + '</h3>';
-                            html += '<p><strong>Email:</strong> <a href="mailto:' + u.email + '">' + escapeHtml(u.email) + '</a></p>';
-                            html += '<p><strong>Ruolo:</strong> ' + escapeHtml(u.ruolo) + '</p>';
-                            html += '<p><strong>Azienda:</strong> ' + escapeHtml(u.nomeAzienda || 'Non disponibile') + '</p>';
-                            html += '<p><strong>Sito Web:</strong> ' + escapeHtml(u.website || '-') + '</p>';
-                            html += '<p><strong>Introduzione:</strong> ' + escapeHtml(u.introduzione || '') + '</p>';
+                            html += '<div class="card-body">';
 
-                            // Aggiungi form di eliminazione per admin
+
+                            html += '<h5 class="card-title">' + escapeHtml(u.nome + ' ' + u.cognome) + '</h5>';
+
+                            html += '<p class="card-text">';
+                            html += '<strong>Email:</strong> <a href="mailto:' + escapeHtml(u.email) + '">' + escapeHtml(u.email) + '</a><br/>';
+                            html += '<strong>Ruolo:</strong> ' + escapeHtml(u.ruolo) + '<br/>';
+                            html += '<strong>Azienda:</strong> ' + escapeHtml(u.nomeAzienda || 'Non disponibile') + '<br/>';
+                            html += '<strong>Sito Web:</strong> ';
+                            if (u.website) {
+                                html += '<a href="' + escapeHtml(u.website) + '" target="_blank">' + escapeHtml(u.website) + '</a>';
+                            } else {
+                                html += '-';
+                            }
+                            html += '<br/>';
+                            html += '<strong>Introduzione:</strong> ' + escapeHtml(u.introduzione || '') + '</p>';
+
+
                             if (window.isAdmin === true) {
-                                html += '<form action="' + window.contextPath + '/eliminautente" method="post" style="display:inline;">' +
-                                    '<input type="hidden" name="id" value="' + encodeURIComponent(u.id) + '" />' +
-                                    '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />' +
-                                    '<button type="submit" onclick="return confirm(\'Sei sicuro di voler eliminare questo post?\');">Elimina</button>' +
-                                    '</form>';
-
+                                html += '<form action="' + window.contextPath + '/eliminautente" method="post" onsubmit="return confirm(\'Sei sicuro di voler eliminare questo utente?\');">';
+                                html += '<input type="hidden" name="id" value="' + encodeURIComponent(u.id) + '" />';
+                                html += '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />';
+                                html += '<button type="submit" class="btn btn-danger btn-sm mt-2">Elimina</button>';
+                                html += '</form>';
                             }
 
+                            html += '</div>';
                             html += '</div>';
                         }
 
                         resultsDiv.innerHTML = html;
+
 
                     } else {
                         resultsDiv.innerHTML = '<h3 class="error">Errore nella ricerca.</h3>';
@@ -216,5 +220,6 @@
         });
     });
 </script>
+
 
 </html>

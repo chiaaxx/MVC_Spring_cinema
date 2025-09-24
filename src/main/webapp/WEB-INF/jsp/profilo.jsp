@@ -12,139 +12,114 @@
 <%@ include file="header.jsp" %>
 
 <html>
+
 <body>
-<h1>
-    Profilo
-</h1>
-
-<c:if test="${not empty validationErrors}">
-    <ul style="color:red;">
-        <c:forEach var="err" items="${validationErrors}">
-            <li>${err}</li>
-        </c:forEach>
-    </ul>
-</c:if>
-
-<form:form id="formProfilo" modelAttribute="modificautente" method="post" servletRelativeAction="/profilo" >
+<style>
+    .btn-check:checked + .btn-outline-secondary {
+        background-color: #4CAF50 !important; /* verde */
+        color: white !important;
+        border-color: #4CAF50 !important;
+    }
+</style>
 
 
-     <form:hidden path="id" id="id" />
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #eee; min-height: 100vh; padding-top: 80px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
 
-    <table>
-        <tr>
-            <td>Nome:</td>
-            <td><form:input path="nome" id="nome"/>
-            <span class="error" id="error-nome" style="color:red"></span></td>
-
-        </tr>
-        <tr>
-            <td>Cognome:</td>
-            <td><form:input path="cognome" id="cognome"/>
-            <span class="error" id="error-cognome" style="color:red"></span></td>
-
-        </tr>
-
-        <tr>
-            <td>Password (lascia vuoto se non vuoi cambiarla):</td>
-            <td><form:password path="password" autocomplete="new-password" id="password" />
-            <span class="error" id="error-password" style="color:red"></span></td>
-
-        </tr>
-        <tr>
-            <td>Email:</td>
-            <td><form:input path="email" autocomplete="off" id="email"/>
-              <span class="error" id="error-email" style="color:red"></span></td>
-
-        </tr>
-        <tr>
-        <tr>
-            <td>Website:</td>
-            <td><form:input path="website" id="website" />
-             <span class="error" id="error-website" style="color:red"></span></td>
-
-        </tr>
-        <tr>
-            <td>Nome Azienda:</td>
-            <td><form:input path="nomeAzienda" id="nomeAzienda" />
-             <span class="error" id="error-nomeAzienda"></span></td>
-
-        </tr>
-        <tr>
-            <td>Introduzione:</td>
-            <td><form:textarea path="introduzione" id="introduzione" rows="5" cols="40"></form:textarea>
-                <span class="error" id="error-introduzione"></span>
-        </tr>
-
-        <tr>
-
-        <tr>
-            <td>Ruolo:</td>
-            <td>
-                <c:forEach var="ruolo" items="${listaRuoli}">
-                     <label class="role-button ${ruolo.nome eq modificautente.ruolo ? 'selected' : ''}" onclick="selectRole(this)">
-                         <form:radiobutton path="ruolo" value="${ruolo.nome}" />
-                            ${ruolo.nome}
-                    </label>
-                </c:forEach>
-                 <span class="error" id="error-ruolo"></span>
-            </td>
-        </tr>
-
-        </td>
-        </tr>
-        <tr>
-            <td colspan="2" style="text-align: center;">
-              <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                <h2 class="mb-4 text-center">Profilo</h2>
 
 
-                <form:button>Salva</form:button>
-            </td>
-        </tr>
+                <form:form class="bg-light p-4 rounded shadow" id="formProfilo" modelAttribute="modificautente" method="post" servletRelativeAction="/profilo">
 
-        <style>
-            .role-button {
-                display: inline-block;
-                padding: 8px 16px;
-                margin: 4px;
-                border: 1px solid #aaa;
-                border-radius: 4px;
-                background-color: #f0f0f0;
-                cursor: pointer;
-            }
+                    <form:hidden path="id" id="id" />
 
-            .role-button input[type="radio"] {
-                display: none;
-            }
+                    <c:if test="${not empty validationErrors}">
+                        <ul class="text-danger">
+                            <c:forEach var="err" items="${validationErrors}">
+                                <li>${err}</li>
+                            </c:forEach>
+                        </ul>
+                    </c:if>
 
-            .role-button.selected {
-                background-color: #4CAF50;
-                color: white;
-                border-color: #4CAF50;
-            }
-        </style>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="nome" class="form-label">Nome</label>
+                            <form:input path="nome" id="nome" cssClass="form-control" placeholder="Inserisci il tuo nome"/>
+                            <span class="error text-danger" id="error-nome"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cognome" class="form-label">Cognome</label>
+                            <form:input path="cognome" id="cognome" cssClass="form-control" placeholder="Inserisci il cognome"/>
+                            <span class="error text-danger" id="error-cognome"></span>
+                        </div>
+                    </div>
 
-        <script>
-            function selectRole(labelElement) {
-                let labels = document.querySelectorAll('.role-button');
-                labels.forEach(label => label.classList.remove('selected'));
-                labelElement.classList.add('selected');
-            }
-        </script>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <form:input path="email" id="email" cssClass="form-control" placeholder="Email" autocomplete="off"/>
+                            <span class="error text-danger" id="error-email"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Password (lascia vuoto se non vuoi cambiarla)</label>
+                            <form:password path="password" id="password" cssClass="form-control" autocomplete="new-password" placeholder="Password"/>
+                            <span class="error text-danger" id="error-password"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="website" class="form-label">Website/Portfolio (opzionale)</label>
+                        <form:input path="website" id="website" cssClass="form-control" placeholder="https://portfolio.it"/>
+                        <span class="error text-danger" id="error-website"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nomeAzienda" class="form-label">Nome Azienda (opzionale)</label>
+                        <form:input path="nomeAzienda" id="nomeAzienda" cssClass="form-control"/>
+                        <span class="error text-danger" id="error-nomeAzienda"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="introduzione" class="form-label">Introduzione</label>
+                        <form:textarea path="introduzione" id="introduzione" cssClass="form-control" rows="4" placeholder="Presentati..."/>
+                        <span class="error text-danger" id="error-introduzione"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ruolo</label><br/>
+                        <c:forEach var="ruolo" items="${listaRuoli}">
+                            <input type="radio" class="btn-check" path="ruolo" name="ruolo" id="ruolo-${ruolo.nome}" value="${ruolo.nome}" autocomplete="off"
+                                   <c:if test="${ruolo.nome eq modificautente.ruolo}">checked</c:if> />
+                            <label class="btn btn-outline-secondary btn-sm me-2 mb-2" for="ruolo-${ruolo.nome}">${ruolo.nome}</label>
+                        </c:forEach>
+                        <span class="error text-danger" id="error-ruolo"></span>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                         <button type="submit" class="btn btn-primary px-4">Salva</button>
+                    </div>
+
+                </form:form>
+                    <form method="post" action="${pageContext.request.contextPath}/eliminautente" style="margin-top: 10px;" onsubmit="return confirm('Sei sicuro di voler eliminare il profilo?');">
+                        <input type="hidden" name="id" value="${modificautente.id}" />
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-danger px-4">Elimina Profilo</button>
+                    </form>
 
 
-    </table>
-</form:form>
-<a href="${pageContext.request.contextPath}/homepage">Annulla</a>
-
-<font color="red">${message}</font>
-
-
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         var form = document.getElementById('formProfilo');
-
+        console.log('form found:', form);
         form.addEventListener('submit', function(event) {
             event.preventDefault();
 
@@ -167,18 +142,20 @@
                 nomeAzienda: document.getElementById('nomeAzienda').value,
                 ruolo: ruoloNomeValue
             };
-
+            console.log('Data to send:', utenteData);
 
             document.querySelectorAll('.error').forEach(span => span.textContent = '');
 
             var xhr = new XMLHttpRequest();
-            xhr.open('POST', '/validate', true);
+            xhr.open('POST', '${pageContext.request.contextPath}/validate', true);
             xhr.setRequestHeader('Content-Type', 'application/json');
             xhr.setRequestHeader(header, token);
 
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
                     if (xhr.status === 200) {
+                        console.log('Response status:', xhr.status);
+                        console.log('Response text:', xhr.responseText);
                         // validazione corretta
                         form.submit();
                     } else {

@@ -8,8 +8,8 @@ import com.example.service.UtenteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -17,6 +17,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -44,6 +45,12 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email = authentication.getName();
         String password = authentication.getCredentials().toString();
 
+
+        if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            throw new BadCredentialsException("Compila tutti i campi.");
+        }
+
+
         int result = authorizedUser(email, password);
 
         List<GrantedAuthority> grantedAuthos = new ArrayList<>();
@@ -65,8 +72,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             Authentication auth = new UsernamePasswordAuthenticationToken(email, password, grantedAuthos);
             return auth;
         }else{
-            logger.warn("Autenticazione fallita per email: {}", email);
-            throw new AuthenticationCredentialsNotFoundException("Invalid Credentials");
+
+            throw new BadCredentialsException("Email o password errate.");
         }
 
     }

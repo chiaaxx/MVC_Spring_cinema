@@ -2,19 +2,20 @@ package com.example.controller;
 
 import com.example.customemailvalidation.ModificaProfilo;
 import com.example.customemailvalidation.Registrazione;
-import com.example.exception.UserAlreadyExistException;
 import com.example.model.UserRole;
 import com.example.model.Utente;
 import com.example.model.UtenteDTO;
+import com.example.repository.PostRepository;
 import com.example.repository.RuoloRepository;
 import com.example.repository.UtenteRepository;
-import com.example.service.RuoloService;
-import com.example.service.UserRoleServiceImpl;
-import com.example.service.UtenteService;
-import com.example.service.UtenteValidationService;
+import com.example.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -43,11 +45,19 @@ import java.util.Set;
 public class UtenteController {
 
 
+    private static final Logger logger = LoggerFactory.getLogger(UtenteController.class);
+
     private Set<UserRole> userRoles;
+
+
 
     @Autowired
     private UtenteValidationService utenteValidationService;
 
+
+
+    @Autowired
+    private Validator validator;
 
     @Autowired
     private RuoloRepository ruoloRepository;
@@ -56,8 +66,13 @@ public class UtenteController {
     private UtenteRepository utenteRepository;
 
     @Autowired
+    private PostRepository postRepository;
+
+    @Autowired
     private UserRoleServiceImpl userRoleService;
 
+    @Autowired
+    private PostService postService;
 
     @Autowired
     private UtenteService utenteService;
@@ -81,11 +96,6 @@ public class UtenteController {
         return "registrazione";
     }
 
-//    //errore registrazione
-//    @RequestMapping(value = "/creaUtenteFailed", method = RequestMethod.GET)
-//    public String creaUtenteFailed() {
-//        return "registrazione";
-//    }
 
     //salvataggio nuovo utente
     @RequestMapping(value = "/registrazione", method = RequestMethod.POST)
@@ -102,7 +112,6 @@ public class UtenteController {
             return "redirect:/registrazione";
         }
 
-        try{
             utenteService.registerNewUserAccount(utenteDTO);
 
             //AUTOLOGIN
@@ -123,18 +132,6 @@ public class UtenteController {
 
             viewName= "redirect:/homepage";
 
-        }catch (UserAlreadyExistException e) {
-            //esiste già un account con questa email
-            redirectAttributes.addFlashAttribute("message", e.getMessage());
-            return "redirect:/registrazione";
-
-        } catch (Exception e){
-            //errore generico
-            e.printStackTrace();
-            redirectAttributes.addFlashAttribute("message", "Creazione utente fallita: " + e.getMessage());
-            return "redirect:/creaUtenteFailed";
-
-        }
 
         return viewName;
     }
@@ -142,14 +139,24 @@ public class UtenteController {
     //VALIDAZIONE
 
     @PostMapping("/validate")
-    public ResponseEntity<?> validateUtente(@Validated(ModificaProfilo.class) @RequestBody UtenteDTO utenteDTO, BindingResult bindingResult) {
+    public ResponseEntity<?> validateUtente(@RequestBody UtenteDTO utenteDTO) {
 
-        Map<String, String> errors = utenteValidationService.validate(utenteDTO, bindingResult);
+        System.out.println("VALIDATE CHIAMATO: " + utenteDTO);
 
-        // validate per modifica profilo:
-        // se la mail dell'utenteloggato - utenteOriginale - è diversa all'email dell' utenteDTO del form
-        // allora controlla se è unica
-        // (vuol dire che l'utente loggato ha modificato il campo email)
+        // il gruppo di validazione: modifica o registrazione
+        Class<?> gruppoValidazione = (utenteDTO.getId() == null) ? Registrazione.class : ModificaProfilo.class;
+
+        Set<ConstraintViolation<UtenteDTO>> violations = validator.validate(utenteDTO, gruppoValidazione);
+
+        Map<String, String> errors = new HashMap<>();
+
+        for (ConstraintViolation<UtenteDTO> violation : violations) {
+            String property = violation.getPropertyPath().toString();
+            String message = violation.getMessage();
+            errors.put(property, message);
+        }
+
+        // controllo email
         if (utenteDTO.getId() != null) {
             Utente utenteOriginale = utenteService.findById(utenteDTO.getId());
             if (!utenteDTO.getEmail().equals(utenteOriginale.getEmail()) &&
@@ -157,17 +164,20 @@ public class UtenteController {
                 errors.put("email", "Email già utilizzata");
             }
         } else {
-            // per registrazione semplice
             if (utenteService.existsByEmail(utenteDTO.getEmail())) {
                 errors.put("email", "Email già utilizzata");
             }
         }
 
         if (!errors.isEmpty()) {
+            System.out.println("Errori restituiti:");
+            errors.forEach((k, v) -> System.out.println(k + " => " + v));
             return ResponseEntity.badRequest().body(errors);
         }
+
         return ResponseEntity.ok().build();
     }
+
 
 
     //MODIFICA UTENTE:
@@ -229,21 +239,28 @@ public class UtenteController {
 
     //ELIMINA UTENTE
 
-//    @RequestMapping(value = "/eliminautentefailed", method = RequestMethod.GET)
-//    public String deleteUtenteFailed(){
-//        return "deleteUtente";
-//    }
 
     @RequestMapping(value = "/eliminautente", method = RequestMethod.POST)
-    public String eliminaUtente(@RequestParam Long id, RedirectAttributes redirectAttributes) {
+    public String eliminaUtente(@RequestParam Long id, RedirectAttributes redirectAttributes, Authentication authentication) {
         try {
-            utenteService.delete(id);
+            utenteService.eliminaUtenteCompleto(id);
+
             redirectAttributes.addFlashAttribute("message", "Utente eliminato con successo.");
+
+            // Se è admin, torna a ricerca, altrimenti login
+            if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+                return "redirect:/ricerca";
+            } else {
+                return "redirect:/login";
+            }
+
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("message", "Errore durante l'eliminazione: " + e.getMessage());
+            return "redirect:/profilo";
         }
-        return "redirect:/ricerca";
     }
+
+
 
 
 }

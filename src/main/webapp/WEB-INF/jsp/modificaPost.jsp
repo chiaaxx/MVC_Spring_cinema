@@ -5,61 +5,90 @@
 
 <body>
 
-<h2>Modifica Post</h2>
+<style>
+    .btn-check:checked + .btn-outline-secondary {
+        background-color: #4CAF50 !important;
+        color: white !important;
+        border-color: #4CAF50 !important;
+    }
 
-<form:form modelAttribute="postModifica" id="FormModificaPost" method="post" action="${pageContext.request.contextPath}/modificapost">
-    <form:hidden path="id" />
+    .error {
+        color: red;
+        font-size: 0.9em;
+    }
+</style>
 
-    <div>
-        <form:label path="titolo">Titolo:</form:label>
-        <form:input path="titolo" id="titolo" />
-        <span class="error" id="error-titolo"></span>
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #f8f9fa; padding-top: 80px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+
+                <h2 class="mb-4 text-center">Modifica Post</h2>
+
+             <c:if test="${not empty errorMessage}">
+                    <div id="flash-message" class="alert alert-danger text-center">
+                        ${errorMessage}
+                    </div>
+                </c:if>
+                <form:form modelAttribute="postModifica" id="FormModificaPost"
+                           method="post" class="bg-light p-4 rounded shadow"
+                           action="${pageContext.request.contextPath}/modificapost">
+
+                    <form:hidden path="id" />
+
+                    <div class="mb-3">
+                        <form:label path="titolo" cssClass="form-label">Titolo</form:label>
+                        <form:input path="titolo" id="titolo" cssClass="form-control" />
+                        <span class="error" id="error-titolo"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <form:label path="testo" cssClass="form-label">Testo</form:label>
+                        <form:textarea path="testo" id="testo" rows="5" cssClass="form-control"/>
+                        <span class="error" id="error-testo"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <form:label path="email" cssClass="form-label">Email di contatto</form:label>
+                        <form:input path="email" id="email" cssClass="form-control" />
+                        <span class="error" id="error-email"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <form:label path="pagamento" cssClass="form-label">Pagamento (opzionale)</form:label>
+                        <form:input path="pagamento" id="pagamento" type="number" step="0.01" cssClass="form-control" />
+                        <form:errors path="pagamento" cssClass="error" />
+                        <span class="error" id="error-pagamento"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ruoli</label><br/>
+                        <c:forEach var="ruolo" items="${listaRuoli}">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input ruolo-checkbox" type="checkbox" name="ruoli"
+                                       value="${ruolo.id}" id="ruolo-${ruolo.id}"
+                                       <c:if test="${postModifica.ruoli != null && postModifica.ruoli.contains(ruolo)}">checked</c:if> />
+                                <label class="form-check-label" for="ruolo-${ruolo.id}">${ruolo.nome}</label>
+                            </div>
+                        </c:forEach>
+                        <span class="error d-block mt-2" id="error-ruoli"></span>
+                    </div>
+
+                    <div class="text-center">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-primary px-4">Salva</button>
+                        <a href="${pageContext.request.contextPath}/homepage" class="btn btn-secondary ms-2">Annulla</a>
+                    </div>
+
+                </form:form>
+
+            </div>
+        </div>
     </div>
-
-    <div>
-        <form:label path="testo">Testo:</form:label>
-        <form:textarea path="testo" id="testo" rows="5" cols="40"></form:textarea>
-        <span class="error" id="error-testo"></span>
-    </div>
+</div>
 
 
-    <div>
-        <form:label path="email">Inserisci email di contatto:</form:label>
-        <form:input path="email" id="email" type="text"  />
-        <span class="error" id="error-email"></span>
-    </div>
 
-
-    <div>
-        <form:label path="pagamento">Pagamento (opzionale):</form:label>
-        <form:input path="pagamento" id="pagamento" type="number" step="0.01" />
-        <form:errors path="pagamento" cssClass="error" />
-        <span class="error" id="error-pagamento"></span>
-
-    </div>
-
-    <div>
-        <label>Ruoli:</label><br/>
-        <c:forEach var="ruolo" items="${listaRuoli}">
-        <label class="role-checkbox">
-            <input type="checkbox" name="ruoli" value="${ruolo.id}" class="ruolo-checkbox"
-                <c:if test="${postModifica.ruoli != null && postModifica.ruoli.contains(ruolo)}">checked</c:if>/>
-            ${ruolo.nome}
-        </label><br/>
-        </c:forEach>
-
-        <span class="error" id="error-ruoli"></span>
-    </div>
-
-
-    <div>
-        <button type="submit">Salva</button>
-    </div>
-<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-
-</form:form>
-
-<a href="${pageContext.request.contextPath}/homepage">Annulla</a>
 
 <style>
     .error { color: red; }
@@ -67,6 +96,20 @@
 
 </body>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var flash = document.getElementById('flash-message');
+        if (flash) {
+            setTimeout(function() {
+                flash.style.opacity = '0';
+                setTimeout(function() {
+                    if(flash.parentNode) {
+                        flash.parentNode.removeChild(flash);
+                    }
+                }, 500);
+            }, 3000);
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
         var form = document.getElementById('FormModificaPost');
 

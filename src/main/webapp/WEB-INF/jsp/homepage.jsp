@@ -13,108 +13,161 @@
 
 <body>
 <div id="messaggi">
+  <!-- Messaggi operazione -->
         <c:if test="${not empty message}">
-            <div class="alert alert-success">
+            <div class="alert alert-success" id="flash-message">
                 ${message}
             </div>
         </c:if>
 </div>
 
 
-
-
-<!-- Se l'utente è loggato visualizza la sua homepage -->
-<sec:authorize access="isAuthenticated()">
-    <p>Ciao, <sec:authentication property="name" />!</p>
+    <div class="container" style="padding-top: 50px;">
+        <!-- Se l'utente è loggato visualizza la sua homepage -->
+        <sec:authorize access="isAuthenticated()">
 
 
 
-<!-- Bacheca post -->
-    <h4>Post</h4>
-    <div class="togglecerca">
-        <form id="filtroForm" action="/ricerca-filtrata">
-            <input type="text" name="q" list="ricerca-datalist" placeholder="Esplora" value="${param.q}" onkeyup="ricerca(this.value, 'post')" />
-            <datalist id="ricerca-datalist"></datalist>
+        <!-- Bacheca post -->
 
-            <input type="number" name="pagamentoMin" placeholder="Pagamento min" value="${param.pagamentoMin}" min="0" step="0.01" />
-            <input type="number" name="pagamentoMax" placeholder="Pagamento max" value="${param.pagamentoMax}" min="0" step="0.01" />
-
-            <select name="ordineData">
-                <option value="" ${param.ordineData == null || param.ordineData == '' ? 'selected' : ''}>Ordina per data</option>
-                <option value="desc" ${param.ordineData == 'desc' ? 'selected' : ''}>Dal più recente</option>
-                <option value="asc" ${param.ordineData == 'asc' ? 'selected' : ''}>Dal più vecchio</option>
-            </select>
-
-            <select name="ordinePagamento">
-                <option value="" ${param.ordinePagamento == null || param.ordinePagamento == '' ? 'selected' : ''}>Ordina per pagamento</option>
-                <option value="asc" ${param.ordinePagamento == 'asc' ? 'selected' : ''}>dal più economico</option>
-                <option value="desc" ${param.ordinePagamento == 'desc' ? 'selected' : ''}>dal più costoso</option>
-            </select>
-
-            <button type="submit" >Cerca</button>
-        </form>
+    <h3>Post</h3>
 
 
-    </div>
+            <!-- Barra di ricerca -->
+            <div class="bg-light py-3">
+  <div class="container">
+    <form id="filtroForm" action="${pageContext.request.contextPath}/ricerca-filtrata" class="d-flex flex-wrap align-items-center gap-2">
 
-<div id="results">
+      <!-- Campo ricerca -->
+      <div class="input-group flex-grow-1" style="min-width: 200px;">
+        <input type="text" name="q" list="ricerca-datalist" class="form-control" placeholder="Esplora..." value="${param.q}" onkeyup="ricerca(this.value, 'post')">
+        <button type="submit" class="btn btn-outline-secondary">
+          <i class="fas fa-search"></i>
+        </button>
+        <datalist id="ricerca-datalist"></datalist>
+      </div>
 
-    <c:choose>
-        <c:when test="${empty listaPost}">
-            <h3 class="empty">Nessun risultato.</h3>
-        </c:when>
-        <c:otherwise>
+      <!-- Pagamento Min -->
+      <input
+        type="number" class="form-control form-control-sm col-auto" name="pagamentoMin" placeholder="Pagamento min" value="${param.pagamentoMin}" min="0" step="0.01" style="max-width: 120px;">
 
-
-        <c:forEach var="post" items="${listaPost}">
-            <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
-                <h3>${post.titolo}</h3>
-                <p><strong>Testo:</strong> ${post.testo}</p>
-                <p><strong>Contattare:</strong> ${post.email}</p>
-                <p><strong>Pagamento:</strong>
-                    <c:choose>
-                        <c:when test="${not empty post.pagamento}">
-                            € ${post.pagamento}
-                        </c:when>
-                        <c:otherwise>
-                            Da richiedere
-                        </c:otherwise>
-                    </c:choose>
-                </p>
-                <p><strong>Data di creazione:</strong> ${post.datadicreazione}</p>
-
-                <p><a href="mailto:${post.email}?subject=Contatto%20dal%20sito&body=Ciao,%20sono%20interessato%20al%20tuo%20post%20intitolato%20'${post.titolo}'." target="_blank">
-                    Contatta via email
-                </a></p>
-                <!-- Se il post appartiene all'utente loggato, può modificare o eliminare -->
-                <c:if test="${post.emailAutore == emailUtenteLoggato}">
-                    <a href="${pageContext.request.contextPath}/modificapost?id=${post.id}">Modifica</a>
-                    <form action="${pageContext.request.contextPath}/eliminapost" method="post" style="display:inline;">
-                        <input type="hidden" name="id" value="${post.id}" />
-                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                        <button type="submit" onclick="return confirm('Sei sicuro di voler eliminare questo post?');">Elimina</button>
-                    </form>
-                </c:if>
-
-                <!-- Se è admin, può solo eliminare -->
-                <sec:authorize access="hasRole('ROLE_ADMIN')">
-
-                        <form action="${pageContext.request.contextPath}/eliminapost" method="post" style="display:inline;">
-                            <input type="hidden" name="id" value="${post.id}" />
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                            <button type="submit" onclick="return confirm('Sei sicuro di voler eliminare questo post?');">Elimina</button>
-                        </form>
-
-                </sec:authorize>
+      <!-- Pagamento Max -->
+      <input type="number" class="form-control form-control-sm col-auto" name="pagamentoMax" placeholder="Pagamento max" value="${param.pagamentoMax}" min="0" step="0.01" style="max-width: 120px;">
 
 
-            </div>
-        </c:forEach>
-     </c:otherwise>
-    </c:choose>
+
+      <!-- Ordina per data -->
+      <select
+        name="ordineData"
+        class="form-select form-select-sm col-auto"
+        style="max-width: 150px;">
+        <option value="" ${param.ordineData == null || param.ordineData == '' ? 'selected' : ''}>Ordina per data</option>
+        <option value="desc" ${param.ordineData == 'desc' ? 'selected' : ''}>Dal più recente</option>
+        <option value="asc" ${param.ordineData == 'asc' ? 'selected' : ''}>Dal più vecchio</option>
+      </select>
+
+      <!-- Ordina per pagamento -->
+      <select
+        name="ordinePagamento"
+        class="form-select form-select-sm col-auto"
+        style="max-width: 150px;">
+        <option value="" ${param.ordinePagamento == null || param.ordinePagamento == '' ? 'selected' : ''}>Ordina per pagamento</option>
+        <option value="asc" ${param.ordinePagamento == 'asc' ? 'selected' : ''}>Dal più economico</option>
+        <option value="desc" ${param.ordinePagamento == 'desc' ? 'selected' : ''}>Dal più costoso</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary btn-sm col-auto">
+        <i class="fas fa-search me-1"></i> Filtra
+      </button>
+
+    </form>
+  </div>
 </div>
 
-</sec:authorize>
+
+
+        <!-- lista dei Post -->
+
+        <div id="results" class="d-flex flex-wrap gap-3">
+
+            <c:choose>
+                <c:when test="${empty listaPost}">
+                    <h3 class="empty">Nessun risultato.</h3>
+                </c:when>
+                <c:otherwise>
+
+
+              <c:forEach var="post" items="${listaPost}">
+
+
+                    <div class="toast show position-relative" role="alert" aria-live="assertive" aria-atomic="true" style="min-width: 30%; max-width: 30%;">
+
+                        <!-- Pulsante elimina X in alto a destra -->
+
+
+                        <div class="toast-header position-relative">
+                         <div class="d-flex flex-grow-1 justify-content-between align-items-center pe-4">
+                            <strong class="me-auto">${post.titolo}</strong>
+                            <small>${post.datadicreazione}</small>
+                            </div>
+                             <c:if test="${post.emailAutore == emailUtenteLoggato}">
+
+                            <form action="${pageContext.request.contextPath}/eliminapost" method="post" class="position-absolute top-0 end-0 m-2" onsubmit="return confirm('Sei sicuro di voler eliminare questo post?');">
+                                <input type="hidden" name="id" value="${post.id}" />
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                                <button type="submit" class="btn-close" aria-label="Close"></button>
+                            </form>
+                        </c:if>
+
+                        <sec:authorize access="hasRole('ROLE_ADMIN')">
+
+                                <form action="${pageContext.request.contextPath}/eliminapost" method="post" class="position-absolute top-0 end-0 m-2" onsubmit="return confirm('Sei sicuro di voler eliminare questo post?');">
+                                    <input type="hidden" name="id" value="${post.id}" />
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                                    <button type="submit" class="btn-close" aria-label="Close"></button>
+                                </form>
+
+                        </sec:authorize>
+                        </div>
+
+
+
+                           <div class="toast-body">
+                                <p><strong>Testo:</strong> ${post.testo}</p>
+                                <p><strong>Contattare:</strong> ${post.email}</p>
+                                <p><strong>Pagamento:</strong>
+                                    <c:choose>
+                                        <c:when test="${not empty post.pagamento}">
+                                            € ${post.pagamento}
+                                        </c:when>
+                                        <c:otherwise>
+                                            Da richiedere
+                                        </c:otherwise>
+                                    </c:choose>
+                                </p>
+
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                               <a style="text-decoration:none;" href="mailto:${post.email}?subject=Contatto%20dal%20sito&body=Ciao,%20sono%20interessato%20al%20tuo%20post%20intitolato%20'${post.titolo}'." target="_blank">Contatta via email</a>
+                                <c:if test="${post.emailAutore == emailUtenteLoggato}">
+                                <a href="${pageContext.request.contextPath}/modificapost?id=${post.id}" style="text-decoration:none;">Modifica</a>
+                                </c:if>
+                            </div>
+
+                            </div>
+
+
+                    </div>
+                </c:forEach>
+             </c:otherwise>
+            </c:choose>
+        </div>
+
+        </sec:authorize>
+    </div>
+
+
+
 <script>
     window.emailUtenteLoggato = "${emailUtenteLoggato}";      // Email utente loggato, da confrontare con post.emailAutore
     window.csrfParameter = "${_csrf.parameterName}";          // Nome parametro CSRF
@@ -125,7 +178,23 @@
 </script>
 
 <script>
-<!-- script per la ricerca filtrata -->
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var flash = document.getElementById('flash-message');
+        if (flash) {
+            setTimeout(function() {
+                flash.style.opacity = '0';
+                setTimeout(function() {
+                    if(flash.parentNode) {
+                        flash.parentNode.removeChild(flash);
+                    }
+                }, 500);
+            }, 3000);
+        }
+    });
+
+
+
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('filtroForm');
         const resultsDiv = document.getElementById('results');
@@ -165,16 +234,47 @@
 
                         var contenuto = '';  // contenuto che serve per caricare la lista di div di posts;
 
-
-                        console.log(posts)
                         for (var i = 0; i < posts.length; i++) {
                             var post = posts[i];
 
-                            console.log("Email autore: '${post.emailAutore}'");
-                            contenuto += '<div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">';
-                            contenuto += '<h3>' + escapeHtml(post.titolo || "Titolo non disponibile") + '</h3>';
-                            contenuto += '<p><strong>Testo:</strong> ' + escapeHtml(post.testo || "") + '</p>';
-                            contenuto += '<p><strong>Email autore:</strong> ' + escapeHtml(post.email || "Email non disponibile") + '</p>';
+                            var dataFormattata = post.datadicreazione ? new Date(post.datadicreazione).toLocaleDateString("it-IT") : "Data non disponibile";
+                            var mailtoBody = encodeURIComponent("Ciao, sono interessato al tuo post intitolato '" + (post.titolo || "") + "'.");
+
+                            contenuto += '<div class="toast show position-relative" role="alert" aria-live="assertive" aria-atomic="true" style="min-width: 30%; max-width: 30%; margin-bottom: 1rem;">';
+
+
+
+
+                            contenuto += '  <div class="toast-header position-relative">';
+
+                            // Contenitore flessibile per titolo + data
+                            contenuto += '  <div class="d-flex flex-grow-1 justify-content-between align-items-center pe-4">';
+                            contenuto += '    <strong class="me-auto">' + escapeHtml(post.titolo || "Titolo non disponibile") + '</strong>';
+                            contenuto += '    <small class="text-muted ms-2">' + escapeHtml(dataFormattata) + '</small>';
+                            contenuto += '  </div>';
+                            // Bottone elimina se il post appartiene all'utente loggato
+                            if (post.emailAutore === window.emailUtenteLoggato) {
+                                contenuto += '<form action="' + window.contextPath + '/eliminapost" method="post" class="position-absolute top-0 end-0 m-2" onsubmit="return confirm(\'Sei sicuro di voler eliminare questo post?\');">' +
+                                    '<input type="hidden" name="id" value="' + encodeURIComponent(post.id) + '" />' +
+                                    '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />' +
+                                    '<button type="submit" class="btn-close" aria-label="Close"></button>' +
+                                    '</form>';
+                            }
+
+                            // Bottone elimina per admin
+                            if (window.isAdmin === true) {
+                                contenuto += '<form action="' + window.contextPath + '/eliminapost" method="post" class="position-absolute top-0 end-0 m-2" onsubmit="return confirm(\'Sei sicuro di voler eliminare questo post?\');">' +
+                                    '<input type="hidden" name="id" value="' + encodeURIComponent(post.id) + '" />' +
+                                    '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />' +
+                                    '<button type="submit" class="btn-close" aria-label="Close"></button>' +
+                                    '</form>';
+                            }
+
+                            contenuto += '  </div>';
+
+                            contenuto += '  <div class="toast-body">';
+                            contenuto += '    <p><strong>Testo:</strong> ' + escapeHtml(post.testo || "") + '</p>';
+                            contenuto += '    <p><strong>Email autore:</strong> ' + escapeHtml(post.email || "Email non disponibile") + '</p>';
 
                             if (post.pagamento !== null && post.pagamento !== undefined && post.pagamento !== "") {
                                 contenuto += '<p><strong>Pagamento:</strong> € ' + escapeHtml(post.pagamento.toString()) + '</p>';
@@ -182,38 +282,24 @@
                                 contenuto += '<p><strong>Pagamento:</strong> Da richiedere</p>';
                             }
 
-                            var dataFormattata = post.datadicreazione ? new Date(post.datadicreazione).toLocaleDateString("it-IT") : "Data non disponibile";
-                            contenuto += '<p><strong>Data di creazione:</strong> ' + escapeHtml(dataFormattata) + '</p>';
 
-                            // mailto link, con escape del titolo per sicurezza
-                            var mailtoBody = encodeURIComponent("Ciao, sono interessato al tuo post intitolato '" + (post.titolo || "") + "'.");
-                            contenuto += '<p><a href="mailto:' + encodeURIComponent(post.email || '') + '?subject=Contatto dal sito&body=' + mailtoBody + '" target="_blank">Contatta via email</a></p>';
+                            contenuto += '<div style="display: flex; justify-content: space-between; align-items: center;">';
 
-                          // Utente loggato = autore
+                            contenuto += '<a href="mailto:' + encodeURIComponent(post.email || '') + '?subject=Contatto dal sito&body=' + mailtoBody + '" target="_blank" style="text-decoration: none;">Contatta via email</a>';
+
                             if (post.emailAutore === window.emailUtenteLoggato) {
-                                contenuto += '<a href="' + window.contextPath + '/modificapost?id=' + encodeURIComponent(post.id) + '">Modifica</a> ';
+                                contenuto += '<a href="' + window.contextPath + '/modificapost?id=' + encodeURIComponent(post.id) + '" style="text-decoration:none;">Modifica</a>';
+                            } else {
 
-                                contenuto += '<form action="' + window.contextPath + '/eliminapost" method="post" style="display:inline;">' +
-                                    '<input type="hidden" name="id" value="' + encodeURIComponent(post.id) + '" />' +
-                                    '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />' +
-                                    '<button type="submit" onclick="return confirm(\'Sei sicuro di voler eliminare questo post?\');">Elimina</button>' +
-                                    '</form>';
+                                contenuto += '<div></div>';
                             }
 
-                            // Admin può eliminare SOLO se non è l'autore
-                            if (window.isAdmin === true) {
-                                contenuto += '<form action="' + window.contextPath + '/eliminapost" method="post" style="display:inline;">' +
-                                    '<input type="hidden" name="id" value="' + encodeURIComponent(post.id) + '" />' +
-                                    '<input type="hidden" name="' + window.csrfParameter + '" value="' + window.csrfToken + '" />' +
-                                    '<button type="submit" onclick="return confirm(\'Sei sicuro di voler eliminare questo post?\');">Elimina</button>' +
-                                    '</form>';
-                            }
+                            contenuto += '</div>';
 
-
+                            contenuto += '  </div>';
                             contenuto += '</div>';
                         }
 
-                        // creo la lista di posts
                         resultsDiv.innerHTML = contenuto;
 
 

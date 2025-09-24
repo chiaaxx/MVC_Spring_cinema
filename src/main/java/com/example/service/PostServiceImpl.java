@@ -1,18 +1,15 @@
 package com.example.service;
 
 import com.example.model.Post;
-
 import com.example.repository.PostRepository;
 import com.example.specification.PostSpecifications;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -95,6 +92,8 @@ public class PostServiceImpl implements PostService {
 
         return postRepository.findAll(spec, sort);
     }
+
+
 
     @Override
     public List<Post> findAll(int page, int pageSize) {

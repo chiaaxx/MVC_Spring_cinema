@@ -1,5 +1,6 @@
 package com.example.model;
 
+import com.example.customemailvalidation.ModificaProfilo;
 import com.example.customemailvalidation.Registrazione;
 import com.example.customemailvalidation.ValidEmail;
 import jakarta.validation.constraints.NotBlank;
@@ -13,12 +14,12 @@ public class UtenteDTO {
 
     private Long id;
 
-    @NotBlank(message = "{NotBlank.utente.nome}")
-    @Size(min = 2, max = 50, message = "{Size.utente.nome}")
+    @NotBlank(message = "{NotBlank.utente.nome}",groups = {ModificaProfilo.class, Registrazione.class})
+    @Size(min = 2, max = 50, message = "{Size.utente.nome}",groups = {ModificaProfilo.class, Registrazione.class})
     private String nome;
 
-    @NotBlank(message = "{NotBlank.utente.cognome}")
-    @Size(min = 2, max = 50, message = "{Size.utente.cognome}")
+    @NotBlank(message = "{NotBlank.utente.cognome}",groups = {ModificaProfilo.class, Registrazione.class})
+    @Size(min = 2, max = 50, message = "{Size.utente.cognome}",groups = {ModificaProfilo.class, Registrazione.class})
     private String cognome;
 
 
@@ -26,20 +27,20 @@ public class UtenteDTO {
     @Size(min = 4, message = "{Size.utente.password}", groups = Registrazione.class)
     private String password;
 
-    @NotBlank(message = "{NotBlank.utente.email}")
-    @ValidEmail(message = "{ValidEmail.utente.email}")
-    @Size(max = 50, message = "{Size.utente.email}")
+    @NotBlank(message = "{NotBlank.utente.email}",groups = {ModificaProfilo.class, Registrazione.class})
+    @ValidEmail(message = "{ValidEmail.utente.email}",groups = {ModificaProfilo.class, Registrazione.class})
+    @Size(max = 50, message = "{Size.utente.email}",groups = {ModificaProfilo.class, Registrazione.class})
     private String email;
 
-    @Size(max = 200, message = "{Size.utente.introduzione}")
+    @Size(max = 200, message = "{Size.utente.introduzione}",groups = {ModificaProfilo.class, Registrazione.class})
     private String introduzione;
 
-    @Size(max = 50, message = "{Size.utente.website}")
+    @Size(max = 50, message = "{Size.utente.website}",groups = {ModificaProfilo.class, Registrazione.class})
     private String website;
 
     private String nomeAzienda;
 
-    @NotBlank(message = "{NotBlank.utente.ruolo}")
+    @NotBlank(message = "{NotBlank.utente.ruolo}",groups = {ModificaProfilo.class, Registrazione.class})
     private String ruolo;
 
     public UtenteDTO() {}

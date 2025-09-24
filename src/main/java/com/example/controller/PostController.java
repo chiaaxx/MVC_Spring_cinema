@@ -57,13 +57,15 @@ public class PostController {
     public String salvaPost(@Valid @ModelAttribute("nuovoPost") Post post,
                             BindingResult result,@RequestParam(value = "ruoli", required = false) List<Long> ruoliIds,
                             Model model,
-                            Principal principal) {
+                            Principal principal, RedirectAttributes redirectAttributes) {
 
         // Se ci sono errori di validazione, torna al form con gli errori
         if (result.hasErrors()) {
             model.addAttribute("listaRuoli", ruoloService.findAll());
+            redirectAttributes.addFlashAttribute("errorMessage", "Errore nella creazione del post. Controlla i dati inseriti.");
             return "creaPost";
         }
+
 
         // Recupera oggetti Ruolo dal DB
         List<Ruolo> ruoli = ruoliIds != null ? ruoloService.findByIds(ruoliIds) : new ArrayList<>();
@@ -80,6 +82,9 @@ public class PostController {
 
         // Salva il post
         postService.save(post);
+
+        redirectAttributes.addFlashAttribute("message", "Post creato con successo!");
+
 
         return "redirect:/homepage";
     }
@@ -140,10 +145,11 @@ public class PostController {
                                     BindingResult result,Authentication authentication,
                                     @RequestParam(value = "ruoli", required = false) List<Long> ruoliIds,
                                     Model model,
-                                    Principal principal) {
+                                    Principal principal,RedirectAttributes redirectAttributes) {
 
         if (result.hasErrors()) {
             model.addAttribute("listaRuoli", ruoloService.findAll());
+            redirectAttributes.addFlashAttribute("errorMessage", "Errore nella modifica del post. Controlla i dati inseriti.");
             return "modificaPost";
         }
         String emailUtenteLoggato = principal.getName();
@@ -152,6 +158,7 @@ public class PostController {
 
         if (postOriginale == null ||
                 (!postOriginale.getUtente_id().getEmail().equals(emailUtenteLoggato))) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Non sei autorizzato a modificare questo post.");
             return "redirect:/error403";
         }
 
@@ -166,7 +173,7 @@ public class PostController {
         postOriginale.setUtente_id(utente);
 
         postService.save(postOriginale);
-
+        redirectAttributes.addFlashAttribute("message", "Post modificato con successo!");
         return "redirect:/homepage";
     }
 

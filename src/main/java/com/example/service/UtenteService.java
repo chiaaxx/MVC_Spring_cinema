@@ -26,6 +26,7 @@ public interface UtenteService {
     Utente registerNewUserAccount(UtenteDTO utenteDTO);
     boolean existsByEmail(String email);
     Utente aggiornaProfilo(UtenteDTO utenteDTO);
+    void eliminaUtenteCompleto(Long utenteId);
 
 
 }

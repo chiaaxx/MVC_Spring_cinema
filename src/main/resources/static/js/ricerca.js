@@ -25,6 +25,6 @@ function ricerca(str, tipo) {
     };
 
 
-    xmlHttpReq.open("GET", "/cerca?q=" + encodeURIComponent(str) + "&tipo=" + tipo, true);
+    xmlHttpReq.open("GET", "/cineproject/cerca?q=" + encodeURIComponent(str) + "&tipo=" + tipo, true);
     xmlHttpReq.send();
 }

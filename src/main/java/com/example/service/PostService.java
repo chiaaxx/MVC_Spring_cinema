@@ -16,4 +16,5 @@ public interface PostService {
     List<Post> findWithFilters(String query, Double min, Double max, String ordineData, String ordinePagamento);
     List<String> findTitoliByKeyword(String keyword);
     Post findByIdWithUtente(Long id);
+
 }
